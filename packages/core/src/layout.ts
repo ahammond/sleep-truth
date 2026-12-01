@@ -50,6 +50,8 @@ const EPOCH_MS = 30_000;
 /** Window per row: 20:00 to 12:00 next day. */
 export const WINDOW_START_MIN = 20 * 60;
 export const WINDOW_MINUTES = 960;
+/** Midnight, in minutes from the window start. */
+export const MIDNIGHT_MIN = 24 * 60 - WINDOW_START_MIN;
 
 // All date arithmetic below works on "naive" milliseconds: the wall-clock
 // reading expressed as if it were UTC. The host time zone never enters.

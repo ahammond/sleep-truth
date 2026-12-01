@@ -1,6 +1,16 @@
-import { type ISODate, type Page, type PlacedPeriod, type Row, WINDOW_MINUTES } from "./layout.ts";
+import {
+  type ISODate,
+  MIDNIGHT_MIN,
+  type Page,
+  type PlacedPeriod,
+  type Row,
+  WINDOW_MINUTES,
+  WINDOW_START_MIN,
+} from "./layout.ts";
 import type { RowMarkers } from "./markers.ts";
 import type { Stage } from "./nights.ts";
+
+const WINDOW_HOURS = WINDOW_MINUTES / 60;
 
 export type Palette = "mono" | "color";
 
@@ -80,8 +90,8 @@ function x(minutes: number): number {
   return CX + (minutes / WINDOW_MINUTES) * CW;
 }
 
-function hourLabel(hourFrom20: number): string {
-  const h = (20 + hourFrom20) % 24;
+function hourLabel(hourFromStart: number): string {
+  const h = (WINDOW_START_MIN / 60 + hourFromStart) % 24;
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${hh}${h < 12 ? "a" : "p"}`;
 }
@@ -254,14 +264,14 @@ export function renderPage(page: Page, markers: Map<ISODate, RowMarkers>, ctx: R
   let y = 96;
   for (const wk of page.weeks) {
     s += `<text x="${GX}" y="${y + 10}" font-size="11" font-weight="600">Week of ${formatShortDate(wk.sunday)}</text>`;
-    for (let h = 0; h <= 16; h += 2) {
+    for (let h = 0; h <= WINDOW_HOURS; h += 2) {
       s += `<text x="${n(x(h * 60))}" y="${y + 10}" font-size="9" text-anchor="middle" fill="#333333">${hourLabel(h)}</text>`;
     }
     s += `<text x="${SX}" y="${y + 10}" font-size="9" fill="#333333">asleep / in bed</text>`;
     const top = y + 16;
     const bottom = top + 7 * ROW_H - 6;
-    for (let h = 0; h <= 16; h++) {
-      const midnight = h === 4;
+    for (let h = 0; h <= WINDOW_HOURS; h++) {
+      const midnight = h * 60 === MIDNIGHT_MIN;
       const major = h % 2 === 0;
       const stroke = midnight ? "#888888" : major ? "#d6d6d6" : "#eeeeee";
       const dash = midnight || major ? "" : ` stroke-dasharray="1.5,2"`;

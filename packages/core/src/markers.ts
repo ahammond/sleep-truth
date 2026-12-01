@@ -1,5 +1,5 @@
 import Holidays from "date-holidays";
-import { addDays, type ISODate, type Row } from "./layout.ts";
+import { addDays, type ISODate, MIDNIGHT_MIN, type Row, WINDOW_MINUTES } from "./layout.ts";
 import { offsetMinutes } from "./nights.ts";
 
 export interface Region {
@@ -19,9 +19,6 @@ export interface RowMarkers {
   /** Coarsest source resolution on the row, in seconds, when coarser than 30. */
   coarseSeconds?: number;
 }
-
-const MIDNIGHT = 240;
-const END = 960;
 
 /** The most common non-null row offset; ties go to the one seen first. */
 export function homeOffset(rows: Row[]): number | null {
@@ -95,9 +92,9 @@ export function markRows(rows: Row[], holidays: Map<ISODate, string>): RowMarker
     const today = holidays.get(r.evening);
     const tomorrow = holidays.get(addDays(r.evening, 1));
     if (today !== undefined) m.holidayName = today;
-    if (today !== undefined && tomorrow !== undefined) m.hatch.push({ from: 0, to: END });
-    else if (today !== undefined) m.hatch.push({ from: 0, to: MIDNIGHT });
-    else if (tomorrow !== undefined) m.hatch.push({ from: MIDNIGHT, to: END });
+    if (today !== undefined && tomorrow !== undefined) m.hatch.push({ from: 0, to: WINDOW_MINUTES });
+    else if (today !== undefined) m.hatch.push({ from: 0, to: MIDNIGHT_MIN });
+    else if (tomorrow !== undefined) m.hatch.push({ from: MIDNIGHT_MIN, to: WINDOW_MINUTES });
 
     if (r.offset !== null) {
       if (home !== null && r.offset !== home) m.away = r.offset;
